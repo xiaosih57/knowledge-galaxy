@@ -1276,6 +1276,22 @@
         return;
       }
       if (!found.hasPrereq) {
+        // 兜底：没有前置依赖时反向点亮下游链路
+        var down = KS.Loader.findDependentPaths(nodeId);
+        if (down && down.ok !== false && down.hasDependent) {
+          closeModal(); // 关闭详情弹窗，露出画布观看高亮动画
+          var downSeq = KS.Loader.buildDependentSequence(nodeId);
+          if (downSeq && downSeq.length > 1) {
+            var downStarted = KS.Loader.startPathHighlight(downSeq, { mode: 'sequence' });
+            if (!downStarted) {
+              toast('warn', '高亮动画启动失败，可能没有可见节点。');
+              return;
+            }
+            showPathControl();
+            toast('info', '该知识点没有前置依赖，已点亮它的下游 ' + (downSeq.length - 1) + ' 个知识点');
+            return;
+          }
+        }
         toast('warn', '该知识点暂无依赖关系，请手动补充关联。');
         return;
       }
