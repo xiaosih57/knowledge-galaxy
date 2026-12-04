@@ -1385,6 +1385,155 @@
     }
   }
 
+  /**
+   * 回溯指定知识点的全部下游依赖链路（findPrerequisitePaths 的反向兜底版本）。
+   * 依赖方向约定：links 的 source 依赖 target，故「下游」= 把 target→source 反向视为被依赖关系。
+   * 边界条件与 findPrerequisitePaths 完全一致，仅 hasPrereq 换成 hasDependent，其余字段同名同义：
+   * 1. 无下游依赖（无反向边）→ 返回 hasDependent=false，由调用方决定兜底提示；
+   * 2. 最大遍历深度 TRAVERSE_MAX_DEPTH（按链路节点数计）→ 达上限强制截断并标记 truncated；
+   * 3. 环检测（迭代 DFS + 栈内标记）→ 命中闭环即记录环上节点并标记 cycleHit；
+   * 4. 链路结果数封顶 PATH_MAX_RESULTS，防止高扇出 DAG 造成内存爆炸；
+   * 5. 深度/环均不阻断其余分支，仍返回已回溯到的无环链路（供用户核对）。
+   * @param {string} nodeId 起点知识点 id
+   * @returns {{ok:boolean, hasDependent:boolean, cycleHit:boolean, truncated:boolean,
+   *            paths:Array<Array<string>>, cycleIds:Array<string>, maxDepth:number}}
+   */
+  function findDependentPaths(nodeId) {
+    var result = {
+      ok: false, hasDependent: false, cycleHit: false, truncated: false,
+      paths: [], cycleIds: [], maxDepth: LIMITS.TRAVERSE_MAX_DEPTH
+    };
+    try {
+      if (!state.currentPack) return result;
+      var nodes = state.currentPack.nodes;
+      var links = state.currentPack.links || [];
+      var target = String(nodeId || '');
+
+      var known = Object.create(null);
+      for (var i = 0; i < nodes.length; i++) known[nodes[i].id] = true;
+      if (!known[target]) return result; // 目标不存在：不视为异常，交由调用方判定
+
+      // 反向邻接表：revAdj[id] = 依赖该 id 的下游节点 id 列表（links 的 target→source）
+      var revAdj = Object.create(null);
+      for (var k = 0; k < nodes.length; k++) revAdj[nodes[k].id] = [];
+      for (var j = 0; j < links.length; j++) {
+        var l = links[j];
+        if (l && known[l.source] && known[l.target]) revAdj[l.target].push(l.source);
+      }
+
+      var direct = revAdj[target] || [];
+      result.hasDependent = direct.length > 0;
+      if (!result.hasDependent) { result.ok = true; return result; }
+
+      var onStack = Object.create(null); // 仅标记「当前回溯栈内」，用于环检测；回溯时复位，避免漏枚举
+      var maxDepth = LIMITS.TRAVERSE_MAX_DEPTH;
+      var cycleSeen = Object.create(null);
+
+      var stack = [{ id: target, index: 0, depth: 1 }];
+      onStack[target] = true;
+
+      while (stack.length > 0) {
+        var frame = stack[stack.length - 1];
+        var neighbors = revAdj[frame.id] || [];
+
+        if (frame.index >= neighbors.length) {
+          // 该分支走到底：栈深 > 1 才算一条完整链路（起点自身不构成链路）
+          if (stack.length > 1) {
+            if (result.paths.length < PATH_MAX_RESULTS) {
+              var chain = [];
+              for (var s = 0; s < stack.length; s++) chain.push(stack[s].id);
+              result.paths.push(chain);
+            } else {
+              result.truncated = true;
+            }
+          }
+          onStack[frame.id] = false;
+          stack.pop();
+          continue;
+        }
+
+        var next = neighbors[frame.index];
+        frame.index += 1;
+
+        if (onStack[next]) {
+          // 命中栈内节点：闭环 → 记录环上节点为告警态，终止该分支（不再深入）
+          result.cycleHit = true;
+          for (var ci = 0; ci < stack.length; ci++) {
+            var cid = stack[ci].id;
+            if (!cycleSeen[cid]) { cycleSeen[cid] = true; result.cycleIds.push(cid); }
+          }
+          continue;
+        }
+
+        if (frame.depth + 1 > maxDepth) {
+          // 达到最大遍历深度：强制截断，不再深入
+          result.truncated = true;
+          continue;
+        }
+
+        onStack[next] = true;
+        stack.push({ id: next, index: 0, depth: frame.depth + 1 });
+      }
+
+      result.ok = true;
+      return result;
+    } catch (err) {
+      E.report('path-find-dependent', err);
+      result.ok = false;
+      return result;
+    }
+  }
+
+  /**
+   * 生成下游高亮「点亮序列」：从起点节点出发沿反向邻接做 BFS 层序遍历。
+   * 顺序 = 起点 → 第一层下游 → 第二层下游 → …，形成从起点向外扩散的「跃迁」节奏。
+   * 边界条件：visited 去重天然终止（无环死循环风险），序列长度封顶于节点总数。
+   * @param {string} nodeId 起点知识点 id
+   * @returns {Array<string>} 去重后的有序点亮节点 id 列表（含起点）
+   */
+  function buildDependentSequence(nodeId) {
+    var seq = [];
+    try {
+      if (!state.currentPack) return seq;
+      var nodes = state.currentPack.nodes;
+      var links = state.currentPack.links || [];
+      var target = String(nodeId || '');
+
+      var known = Object.create(null);
+      for (var i = 0; i < nodes.length; i++) known[nodes[i].id] = true;
+      if (!known[target]) return seq;
+
+      var revAdj = Object.create(null);
+      for (var k = 0; k < nodes.length; k++) revAdj[nodes[k].id] = [];
+      for (var j = 0; j < links.length; j++) {
+        var l = links[j];
+        if (l && known[l.source] && known[l.target]) revAdj[l.target].push(l.source);
+      }
+
+      var queue = [target];
+      var visited = Object.create(null);
+      visited[target] = true;
+      var head = 0;
+      while (head < queue.length && seq.length <= nodes.length) {
+        var cur = queue[head];
+        head += 1;
+        seq.push(cur);
+        var neighbors = revAdj[cur] || [];
+        for (var n = 0; n < neighbors.length; n++) {
+          var next = neighbors[n];
+          if (!visited[next]) {
+            visited[next] = true;
+            queue.push(next);
+          }
+        }
+      }
+      return seq;
+    } catch (err) {
+      E.report('path-sequence-dependent', err);
+      return [];
+    }
+  }
+
   /* ------------------------- 高亮跃迁动画（视觉层） ------------------------- */
 
   /** 快照全部节点当前视觉状态（供停止/完成后精确还原，不残留任何着色改动） */
@@ -1847,6 +1996,8 @@
     getRelated: getRelated,
     findPrerequisitePaths: findPrerequisitePaths,   // 阶段三：路径查找（回溯前置依赖链路）
     buildPathSequence: buildPathSequence,           // 阶段三：生成点亮序列（BFS 层序）
+    findDependentPaths: findDependentPaths,         // 兜底：反向查找下游依赖链路
+    buildDependentSequence: buildDependentSequence, // 兜底：生成下游点亮序列（反向 BFS 层序）
     startPathHighlight: startPathHighlight,         // 阶段三：高亮跃迁动画（含告警模式）
     stopPathHighlight: stopPathHighlight,           // 阶段三：强制停止并还原视觉
     isPathHighlighting: isPathHighlighting,         // 阶段三：是否正在高亮
