@@ -1324,9 +1324,11 @@
       }
       showPathControl();
       if (found.truncated) {
-        toast('warn', '依赖链路超过最大遍历深度 ' + LIMITS.TRAVERSE_MAX_DEPTH + '，已强制截断。');
+        // truncated 既可能来自深度上限，也可能来自结果条数封顶，统一按演示上限提示，避免误报深度
+        toast('info', '已回溯 ' + found.paths.length + ' 条前置链路（演示上限），正在沿路径依次点亮。');
+      } else {
+        toast('info', '已回溯 ' + found.paths.length + ' 条前置依赖链路，正在沿路径依次点亮。');
       }
-      toast('info', '已回溯 ' + found.paths.length + ' 条前置依赖链路，正在沿路径依次点亮。');
     } catch (err) {
       E.report('path-highlight', err);
       toast('error', '路径高亮发生异常，已记录。');
