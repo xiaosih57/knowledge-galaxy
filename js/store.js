@@ -1851,11 +1851,87 @@
 
       var nodes = [];
       var links = [];
+
+      /* 渲染层同名区分（只生成展示名，绝不回写 knowledgeList，存档里的 name 保持原样）：
+         1) 同名但 groupTag 不同 → 名称后追加「 · groupTag」
+         2) 同名且 groupTag 相同 → 按 keyPoints 条数，多者「 · 详解」、少者「 · 基础」；
+            条数相等时按 id 升序，靠前者用「详解」
+         3) 同名分组里既有跨组重名、又有组内重名时叠加：先补组名，再补详解/基础
+         4) 生成后总长超过 40 字 → 截断后缀，保证通过 loader 的节点名长度校验
+         题库归属仍按节点 id / sourceId 命中，与展示名无关 */
+      var DISPLAY_NAME_MAX = 40;
+      var nameGroups = Object.create(null);
+      var nameOrder = [];
+      for (var d = 0; d < galaxy.knowledgeList.length; d++) {
+        var originName = sanitizeText(galaxy.knowledgeList[d] && galaxy.knowledgeList[d].name, DISPLAY_NAME_MAX);
+        if (!originName) continue;
+        if (!nameGroups[originName]) {
+          nameGroups[originName] = [];
+          nameOrder.push(originName);
+        }
+        nameGroups[originName].push(galaxy.knowledgeList[d]);
+      }
+      var displayNames = Object.create(null);
+      var displayTagOf = function (item) {
+        var tag = sanitizeText(item && item.groupTag, LIMITS.MAX_GROUP_TAG);
+        return tag || '未分组';
+      };
+      var displayKeyPointsCount = function (item) {
+        return item && Array.isArray(item.keyPoints) ? item.keyPoints.length : 0;
+      };
+      var assignByKeyPoints = function (subGroup, base) {
+        // 条数多者在前；条数相等按 id 升序。仅组内首位用「详解」，其余用「基础」
+        var sorted = subGroup.slice();
+        sorted.sort(function (a, b) {
+          var diff = displayKeyPointsCount(b) - displayKeyPointsCount(a);
+          if (diff !== 0) return diff;
+          var aId = String(a && a.id != null ? a.id : '');
+          var bId = String(b && b.id != null ? b.id : '');
+          return aId < bId ? -1 : (aId > bId ? 1 : 0);
+        });
+        for (var s = 0; s < sorted.length; s++) {
+          if (!sorted[s] || sorted[s].id == null) continue;
+          displayNames[sorted[s].id] = base + (s === 0 ? ' · 详解' : ' · 基础');
+        }
+      };
+      for (var ng = 0; ng < nameOrder.length; ng++) {
+        var groupName = nameOrder[ng];
+        var members = nameGroups[groupName];
+        if (!members || members.length < 2) continue; // 名称唯一 → 保持原名
+
+        // 按分组标签二次归类（保留首次出现顺序，保证结果确定可复现）
+        var tagGroups = Object.create(null);
+        var tagOrder = [];
+        for (var m0 = 0; m0 < members.length; m0++) {
+          var memberTag = displayTagOf(members[m0]);
+          if (!tagGroups[memberTag]) {
+            tagGroups[memberTag] = [];
+            tagOrder.push(memberTag);
+          }
+          tagGroups[memberTag].push(members[m0]);
+        }
+        var multiTag = tagOrder.length > 1;
+
+        for (var tg = 0; tg < tagOrder.length; tg++) {
+          var tagMembers = tagGroups[tagOrder[tg]];
+          var baseName = multiTag ? groupName + ' · ' + tagOrder[tg] : groupName;
+          if (tagMembers.length > 1) {
+            assignByKeyPoints(tagMembers, baseName); // 同组内仍重名 → 详解 / 基础
+          } else if (multiTag) {
+            displayNames[tagMembers[0].id] = baseName; // 跨组同名 → 组名即可区分
+          }
+        }
+      }
+
       for (var i = 0; i < galaxy.knowledgeList.length; i++) {
         var k = galaxy.knowledgeList[i];
+        var sceneName = displayNames[k.id] || k.name;
+        if (displayNames[k.id] && sceneName.length > DISPLAY_NAME_MAX) {
+          sceneName = sceneName.slice(0, DISPLAY_NAME_MAX); // 超长只截断后缀，不回写数据
+        }
         nodes.push({
           id: k.id,
-          name: k.name,
+          name: sceneName,
           category: k.groupTag || '未分组',
           difficulty: U.clamp(Math.round(k.weight / 20), 1, 5, 3),
           summary: sanitizeText(k.content, LIMITS.MAX_TEXT_LENGTH) || '（暂无描述）',
