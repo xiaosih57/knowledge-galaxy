@@ -2005,6 +2005,11 @@
         updateTime: now
       };
 
+      // 预置包自动继承配套题库：命中 CONFIG.QUIZ.BY_PACK 映射则写回 meta.quizPackId，否则保持无 meta
+      if (CONFIG.QUIZ && CONFIG.QUIZ.BY_PACK && CONFIG.QUIZ.BY_PACK[packId]) {
+        galaxy.meta = { quizPackId: CONFIG.QUIZ.BY_PACK[packId] };
+      }
+
       var validIds = Object.create(null);
       for (var i = 0; i < pack.nodes.length; i++) {
         var node = pack.nodes[i];

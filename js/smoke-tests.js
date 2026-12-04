@@ -1483,13 +1483,9 @@
     var testKey = 'ks.knowledge-star.smoke.quiz-bind-unbound';
     var prevKey = KS.Store.useTestKey(testKey);
     try {
-      var math = KS.Quiz.get('math-limits-derivative-quiz');
-      assert(!!math && math.questions.length > 0, '演示包配套题库缺失');
-
-      // 用星系档案上场景（摘要 id = galaxy-<id>，不会命中 BY_PACK），确保只剩「显式绑定」一条路径
-      var imported = KS.Store.importFromPack(math.packId);
-      assert(imported.ok === true, '隔离环境导入演示包失败：' + imported.reason);
-      assert(KS.UI.loadGalaxyToScene(imported.galaxyId, { silent: true }) === true, '测试星系上场景失败');
+      var created = KS.Store.createGalaxy('无题库测试星系');
+      assert(created.ok === true, '创建空星系失败：' + created.reason);
+      assert(KS.UI.loadGalaxyToScene(created.galaxyId, { silent: true }) === true, '空星系上场景失败');
 
       var snap = KS.UI.getQuizResolveSnapshot();
       assert(snap.resolvedId === null, '未绑定星系仍解析出题库：' + snap.resolvedId);
@@ -1629,7 +1625,8 @@
       assert(!!stage && stage.textContent === '星系档案 · ' + galaxy.galaxyName, 'stage-meta 与档案卡不同源');
 
       var kvQuiz = document.getElementById('galaxy-kv-quiz');
-      assert(!!kvQuiz && kvQuiz.textContent.indexOf('未绑定') >= 0, '未绑定状态未展示在档案卡');
+      var mathQuiz = KS.Quiz.get('math-limits-derivative-quiz');
+      assert(!!kvQuiz && !!mathQuiz && kvQuiz.textContent.indexOf(mathQuiz.name) >= 0, '预置包导入后未自动绑定配套题库');
 
       var math = KS.Quiz.get('math-limits-derivative-quiz');
       assert(!!math, '演示包配套题库缺失');
@@ -1741,6 +1738,29 @@
     } finally {
       KS.Store.restoreKey(prevKey);
       try { localStorage.removeItem(testKey); } catch (e2) { /* ignore */ }
+    }
+  });
+
+  test('预置包导入自动绑定配套题库', function () {
+    var testKey = 'ks.knowledge-star.smoke.quiz-bind-inherit';
+    var prevKey = KS.Store.useTestKey(testKey);
+    try {
+      var imported = KS.Store.importFromPack('math-limits-derivative');
+      assert(imported.ok === true, '隔离环境导入预置包失败：' + imported.reason);
+
+      var galaxy = KS.Store.getGalaxy(imported.galaxyId);
+      assert(!!galaxy && galaxy.meta && galaxy.meta.quizPackId === 'math-limits-derivative-quiz',
+        '预置包导入后未自动写入 meta.quizPackId：' + (galaxy && galaxy.meta && galaxy.meta.quizPackId));
+
+      assert(KS.UI.loadGalaxyToScene(imported.galaxyId, { silent: true }) === true, '测试星系上场景失败');
+
+      var snap = KS.UI.getQuizResolveSnapshot();
+      assert(!!snap && snap.resolvedId === 'math-limits-derivative-quiz',
+        '导入星系未解析到配套题库：' + (snap && snap.resolvedId));
+      assert(snap.usedFallback === false, '导入星系仍标记为回落');
+    } finally {
+      try { localStorage.removeItem(testKey); } catch (err) { /* ignore */ }
+      try { KS.Store.restoreKey(prevKey); } catch (err) { /* ignore */ }
     }
   });
 
