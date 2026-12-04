@@ -1,0 +1,1151 @@
+{
+  "type": "knowledge-galaxy-pack",
+  "version": 1,
+  "exportedAt": "2026-12-04T17:50:55.349Z",
+  "meta": {
+    "appVersion": "0.9.2-stage9-loop",
+    "exportedAt": "2026-12-04T17:50:55.349Z",
+    "storageVersion": 1
+  },
+  "galaxy": {
+    "galaxyId": "gx-linear-algebra-demo",
+    "galaxyName": "线性代数",
+    "knowledgeList": [
+      {
+        "id": "la-det-definition",
+        "name": "行列式的定义",
+        "sourceId": "",
+        "content": "n 阶行列式是 n! 项的代数和，每一项由取自不同行、不同列的 n 个元素相乘得到，符号由行标与列标排列的逆序数奇偶决定。",
+        "keyPoints": [
+          "n 阶行列式共 n! 项",
+          "每项元素来自不同行不同列",
+          "符号由排列逆序数决定"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "D=\\sum_{p_1p_2\\cdots p_n}(-1)^{\\tau(p_1p_2\\cdots p_n)}a_{1p_1}a_{2p_2}\\cdots a_{np_n}",
+            "note": "按全排列写出的完全展开式"
+          }
+        ],
+        "derivation": [
+          "二阶、三阶可直接用对角线法则",
+          "四阶及以上用定义、性质或按行展开计算"
+        ],
+        "examples": [
+          {
+            "question": "二阶行列式 |a b; c d| 的值是多少？",
+            "answer": "ad - bc",
+            "steps": [
+              "主对角线乘积取正号",
+              "副对角线乘积取负号"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "对角线法则只对二阶、三阶成立，四阶以上套用一定算错"
+        ],
+        "examTips": [
+          "常考「某一项的符号是正还是负」",
+          "常考「展开式中共有几项」"
+        ],
+        "difficultyLabel": "基础",
+        "weight": 60,
+        "relationIds": [],
+        "status": "not_master",
+        "groupTag": "行列式"
+      },
+      {
+        "id": "la-det-properties",
+        "name": "行列式的性质",
+        "sourceId": "",
+        "content": "行列式转置后值不变；交换两行（列）值变号；某行（列）乘 k，整体值乘 k；某行加上另一行的 k 倍，值不变；两行成比例则值为 0。",
+        "keyPoints": [
+          "转置不变值",
+          "换行变号",
+          "某行提公因子",
+          "行倍加不改变值",
+          "两行成比例则为 0"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "|A^{\\mathrm{T}}|=|A|",
+            "note": "转置不变值，是行列式最重要的对称性质"
+          },
+          {
+            "latex": "r_i\\leftrightarrow r_j \\Rightarrow D\\to -D",
+            "note": "交换两行，行列式变号"
+          },
+          {
+            "latex": "r_i+k\\,r_j \\Rightarrow D\\ \\text{unchanged}",
+            "note": "某行加上另一行的 k 倍，值不变"
+          }
+        ],
+        "derivation": [
+          "利用性质把行列式化为上三角，再用对角线乘积求值",
+          "遇到含参数的行列式，先提公因子再消元"
+        ],
+        "examples": [
+          {
+            "question": "为什么两行成比例时行列式一定为 0？",
+            "answer": "先对该两行之一提出比例因子，得到两行完全相同，再交换这两行，D = -D，故 D = 0。",
+            "steps": [
+              "提出比例因子使两行相同",
+              "交换两行得 D = -D",
+              "解得 D = 0"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "「某行乘 k 整体值乘 k」只对一行成立，不能对每一行都乘 k",
+          "行倍加不改变值，但行交换会变号，做题时容易漏符号"
+        ],
+        "examTips": [
+          "化上三角是最常用的计算路径",
+          "含参数行列式常考「何时为 0」"
+        ],
+        "difficultyLabel": "基础",
+        "weight": 70,
+        "relationIds": [
+          "la-det-definition"
+        ],
+        "status": "not_master",
+        "groupTag": "行列式"
+      },
+      {
+        "id": "la-det-expansion",
+        "name": "按行展开与代数余子式",
+        "sourceId": "",
+        "content": "代数余子式 A_ij = (-1)^(i+j) M_ij，其中 M_ij 是划去第 i 行第 j 列后的余子式。行列式等于任一行各元素与其代数余子式乘积之和；异行元素与代数余子式相乘求和恒为 0。",
+        "keyPoints": [
+          "代数余子式带符号，余子式不带",
+          "可按任一行或任一列展开",
+          "异乘变零定理"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "D=\\sum_{j=1}^{n}a_{ij}A_{ij}",
+            "note": "按第 i 行展开"
+          },
+          {
+            "latex": "A_{ij}=(-1)^{i+j}M_{ij}",
+            "note": "代数余子式与余子式的符号关系"
+          },
+          {
+            "latex": "\\sum_{j=1}^{n}a_{kj}A_{ij}=0\\ (k\\neq i)",
+            "note": "异乘变零定理"
+          }
+        ],
+        "derivation": [
+          "展开前先用性质把某一行（列）化出尽量多的 0",
+          "按 0 最多的那一行（列）展开可大幅减少计算量"
+        ],
+        "examples": [
+          {
+            "question": "四阶行列式某行有三个 0，应该按哪一行展开？",
+            "answer": "按含 0 最多的这一行展开，只需求一个三阶代数余子式。",
+            "steps": [
+              "先用行倍加把该行其余元素化 0（若可行）",
+              "再按该行展开",
+              "只剩一项，计算其代数余子式"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "忘记 (-1)^(i+j) 的符号",
+          "把余子式当成代数余子式直接用"
+        ],
+        "examTips": [
+          "「化 0 再展开」是标准流程",
+          "异乘变零常用于构造证明题"
+        ],
+        "difficultyLabel": "进阶",
+        "weight": 80,
+        "relationIds": [
+          "la-det-definition",
+          "la-det-properties"
+        ],
+        "status": "not_master",
+        "groupTag": "行列式"
+      },
+      {
+        "id": "la-cramer",
+        "name": "克拉默法则",
+        "sourceId": "",
+        "content": "对 n 个未知数、n 个方程的线性方程组，若系数行列式 D ≠ 0，则方程组有唯一解 x_j = D_j / D，其中 D_j 是把第 j 列换成常数项列后的行列式。",
+        "keyPoints": [
+          "仅适用于方程个数等于未知数个数",
+          "前提是 D ≠ 0",
+          "D_j 是替换第 j 列"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "x_j=\\frac{D_j}{D}\\quad (D\\neq 0)",
+            "note": "克拉默法则的唯一解公式"
+          }
+        ],
+        "derivation": [
+          "把解代入方程组验证唯一性",
+          "D = 0 时克拉默法则失效，需回到秩的判定"
+        ],
+        "examples": [
+          {
+            "question": "系数行列式 D = 0 时能否断言方程组无解？",
+            "answer": "不能。D = 0 时可能无解，也可能有无穷多解，必须用秩判定。",
+            "steps": [
+              "写出增广矩阵",
+              "比较 r(A) 与 r(A|b)",
+              "相等且小于 n 则无穷多解，不相等则无解"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "把 D = 0 直接判定为无解，这是最常见的错误",
+          "方程个数与未知数个数不等时仍套用克拉默法则"
+        ],
+        "examTips": [
+          "填空题常考直接算 D_j",
+          "理论题常问「D = 0 时会怎样」"
+        ],
+        "difficultyLabel": "进阶",
+        "weight": 70,
+        "relationIds": [
+          "la-det-expansion",
+          "la-mat-inverse"
+        ],
+        "status": "not_master",
+        "groupTag": "行列式"
+      },
+      {
+        "id": "la-mat-ops",
+        "name": "矩阵的线性运算与乘法",
+        "sourceId": "",
+        "content": "同型矩阵才能相加减；数乘作用于每个元素；矩阵乘法要求左矩阵的列数等于右矩阵的行数，一般不满足交换律。",
+        "keyPoints": [
+          "同型才能加减",
+          "乘法前列等于后行",
+          "AB ≠ BA",
+          "乘法满足结合律"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "(AB)C=A(BC)",
+            "note": "乘法满足结合律"
+          },
+          {
+            "latex": "A(B+C)=AB+AC",
+            "note": "乘法对加法满足分配律"
+          }
+        ],
+        "derivation": [
+          "用 Σa_ik b_kj 逐元素计算",
+          "利用单位矩阵验证 AE = EA = A"
+        ],
+        "examples": [
+          {
+            "question": "2×3 矩阵能否与 3×2 矩阵相乘？",
+            "answer": "可以，结果是 2×2 矩阵；反过来 3×2 乘 2×3 得 3×3，两者都不等于方阵乘法。",
+            "steps": [
+              "左列数 3 = 右行数 3，可乘",
+              "结果阶数为 2×2"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "误用交换律，写出 AB = BA",
+          "矩阵没有除法，只能乘逆矩阵"
+        ],
+        "examTips": [
+          "常考「哪些乘法有意义」的判断题",
+          "常考 (AB)^T = B^T A^T 的推导"
+        ],
+        "difficultyLabel": "基础",
+        "weight": 60,
+        "relationIds": [],
+        "status": "not_master",
+        "groupTag": "矩阵"
+      },
+      {
+        "id": "la-mat-transpose",
+        "name": "转置与对称矩阵",
+        "sourceId": "",
+        "content": "转置把第 i 行变成第 i 列。转置两次回到原矩阵，乘积的转置等于转置的反序相乘。若 A^T = A，则 A 为对称矩阵，对称矩阵必为方阵。",
+        "keyPoints": [
+          "(A^T)^T = A",
+          "(AB)^T = B^T A^T",
+          "对称矩阵满足 A^T = A"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "(A^{\\mathrm{T}})^{\\mathrm{T}}=A",
+            "note": "转置是自逆运算"
+          },
+          {
+            "latex": "(AB)^{\\mathrm{T}}=B^{\\mathrm{T}}A^{\\mathrm{T}}",
+            "note": "乘积转置要反序"
+          }
+        ],
+        "derivation": [
+          "由元素定义 (A^T)_ij = a_ji 直接推出",
+          "反序规则来自下标交换后的求和顺序"
+        ],
+        "examples": [
+          {
+            "question": "(ABC)^T 等于什么？",
+            "answer": "C^T B^T A^T。",
+            "steps": [
+              "先对 AB 求转置得 B^T A^T",
+              "再与 C 的转置反序相乘"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "写成 (AB)^T = A^T B^T，顺序错误",
+          "以为非方阵也能对称"
+        ],
+        "examTips": [
+          "选择题高频：转置反序",
+          "与二次型、实对称矩阵章节联动"
+        ],
+        "difficultyLabel": "基础",
+        "weight": 60,
+        "relationIds": [
+          "la-mat-ops"
+        ],
+        "status": "not_master",
+        "groupTag": "矩阵"
+      },
+      {
+        "id": "la-mat-inverse",
+        "name": "逆矩阵",
+        "sourceId": "",
+        "content": "方阵 A 可逆的充要条件是 |A| ≠ 0。此时 A 的逆矩阵唯一，等于伴随矩阵除以行列式；伴随矩阵由各元素的代数余子式转置排列而成。",
+        "keyPoints": [
+          "可逆 ⟺ |A| ≠ 0",
+          "A^{-1} = A*/|A|",
+          "伴随矩阵是代数余子式转置",
+          "(AB)^{-1} = B^{-1}A^{-1}"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "A^{-1}=\\frac{1}{|A|}A^{*}",
+            "note": "伴随矩阵法求逆"
+          },
+          {
+            "latex": "AA^{-1}=A^{-1}A=E",
+            "note": "逆矩阵的定义式"
+          },
+          {
+            "latex": "(AB)^{-1}=B^{-1}A^{-1}",
+            "note": "乘积求逆要反序"
+          }
+        ],
+        "derivation": [
+          "由 AA* = |A|E 出发，两边除以 |A| 得 A^{-1}",
+          "也可用初等行变换 [A|E] 化为 [E|A^{-1}]"
+        ],
+        "examples": [
+          {
+            "question": "A 为三阶矩阵，|A| = 2，求 |2A^{-1}|。",
+            "answer": "|2A^{-1}| = 2^3 |A^{-1}| = 8 × 1/2 = 4。",
+            "steps": [
+              "数乘提因子 |kA| = k^n|A|",
+              "|A^{-1}| = 1/|A|",
+              "代入得 4"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "忘记 |kA| = k^n|A| 中的 n 次方",
+          "伴随矩阵忘记转置",
+          "把 |A| = 0 时仍写 A^{-1}"
+        ],
+        "examTips": [
+          "伴随矩阵与逆矩阵的组合计算是必考题型",
+          "常考 |A*| = |A|^{n-1}"
+        ],
+        "difficultyLabel": "进阶",
+        "weight": 80,
+        "relationIds": [
+          "la-mat-ops",
+          "la-det-expansion"
+        ],
+        "status": "not_master",
+        "groupTag": "矩阵"
+      },
+      {
+        "id": "la-mat-elementary",
+        "name": "初等变换与初等矩阵",
+        "sourceId": "",
+        "content": "初等行变换有三类：交换两行、某行乘非零常数、某行加上另一行的 k 倍。对 A 作一次初等行变换等价于左乘一个对应的初等矩阵。初等矩阵都可逆。",
+        "keyPoints": [
+          "三类初等变换",
+          "行变换 = 左乘初等矩阵",
+          "列变换 = 右乘",
+          "初等矩阵可逆"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "B=P_{s}\\cdots P_{2}P_{1}A",
+            "note": "初等行变换等价于左乘一串初等矩阵"
+          }
+        ],
+        "derivation": [
+          "把 [A|E] 只用行变换化为 [E|A^{-1}]，等价于左乘 A^{-1}",
+          "初等变换不改变矩阵的秩"
+        ],
+        "examples": [
+          {
+            "question": "用初等行变换求 A 的逆，应该构造什么矩阵？",
+            "answer": "构造 [A|E]，只作行变换，左侧化为 E 时右侧就是 A^{-1}。",
+            "steps": [
+              "拼接 [A|E]",
+              "只做行变换把左侧化为 E",
+              "右侧读出的即 A^{-1}"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "求逆时混用列变换，会得到错误结果",
+          "只变形一侧，忘记同步处理另一侧"
+        ],
+        "examTips": [
+          "求出具体数字逆矩阵优先用初等变换，比伴随矩阵快",
+          "理论题常问初等矩阵的行列式值"
+        ],
+        "difficultyLabel": "进阶",
+        "weight": 80,
+        "relationIds": [
+          "la-mat-ops"
+        ],
+        "status": "not_master",
+        "groupTag": "矩阵"
+      },
+      {
+        "id": "la-mat-rank",
+        "name": "矩阵的秩",
+        "sourceId": "",
+        "content": "矩阵的秩等于其最高阶非零子式的阶数，也等于行阶梯形中非零行的个数。初等变换不改变秩；乘积的秩不超过任一因子的秩。",
+        "keyPoints": [
+          "秩 = 最高阶非零子式的阶",
+          "秩 = 行阶梯非零行数",
+          "初等变换保持秩",
+          "r(AB) ≤ min{r(A), r(B)}"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "r(AB)\\leq \\min\\{r(A),r(B)\\}",
+            "note": "乘积降秩，不升秩"
+          },
+          {
+            "latex": "r(A)+r(B)-n\\leq r(AB)",
+            "note": "Sylvester 秩不等式"
+          }
+        ],
+        "derivation": [
+          "用初等行变换化行阶梯形，数非零行",
+          "用非零子式证明秩的下界"
+        ],
+        "examples": [
+          {
+            "question": "为什么初等变换不改变秩？",
+            "answer": "初等变换等价于乘可逆矩阵，而乘可逆矩阵不改变秩。",
+            "steps": [
+              "初等变换 ↔ 左乘可逆初等矩阵",
+              "可逆矩阵乘不降秩也不升秩",
+              "故秩不变"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "把「行阶梯形非零行数」和「非零子式最高阶」当成两个不同结论",
+          "以为任意矩阵乘法都可能升秩"
+        ],
+        "examTips": [
+          "秩是线性方程组、向量组、特征值各章的公共工具",
+          "常考含参数矩阵求秩"
+        ],
+        "difficultyLabel": "进阶",
+        "weight": 90,
+        "relationIds": [
+          "la-mat-elementary"
+        ],
+        "status": "not_master",
+        "groupTag": "矩阵"
+      },
+      {
+        "id": "la-mat-block",
+        "name": "分块矩阵",
+        "sourceId": "",
+        "content": "把矩阵按行、列划分成若干小块后，可按块进行加、乘运算，但要求分块方式与运算相容。对角分块矩阵的逆等于各对角块求逆后放回原位置。",
+        "keyPoints": [
+          "分块乘法要求块阶相容",
+          "对角分块求逆是各块求逆",
+          "分块转置要整体转置且块内转置"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "\\begin{pmatrix}A&0\\\\0&B\\end{pmatrix}^{-1}=\\begin{pmatrix}A^{-1}&0\\\\0&B^{-1}\\end{pmatrix}",
+            "note": "对角分块矩阵求逆"
+          }
+        ],
+        "derivation": [
+          "按块乘法定义验证",
+          "用分块矩阵表示线性变换便于理论推导"
+        ],
+        "examples": [
+          {
+            "question": "分块对角矩阵的行列式如何计算？",
+            "answer": "等于各对角块行列式之积。",
+            "steps": [
+              "按块展开",
+              "非对角块为 0 时逐块相乘"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "分块方式不相容时强行按块相乘",
+          "块的位置放错，例如把 B^{-1} 放到左上"
+        ],
+        "examTips": [
+          "分块技巧多用于大题化简",
+          "常与秩、特征值结合出题"
+        ],
+        "difficultyLabel": "综合",
+        "weight": 70,
+        "relationIds": [
+          "la-mat-ops",
+          "la-mat-inverse"
+        ],
+        "status": "not_master",
+        "groupTag": "矩阵"
+      },
+      {
+        "id": "la-vec-linear-dep",
+        "name": "线性相关与线性无关",
+        "sourceId": "",
+        "content": "若存在不全为零的数 k_1…k_s 使 k_1α_1+…+k_sα_s = 0，则向量组线性相关，否则线性无关。含零向量的向量组必相关；向量个数多于维数时必相关。",
+        "keyPoints": [
+          "相关 ⟺ 存在非零系数组合为零",
+          "含零向量必相关",
+          "个数大于维数必相关",
+          "n 个 n 维向量相关 ⟺ 行列式为 0"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "\\exists\\,(k_1,\\dots,k_s)\\neq 0,\\ \\sum k_i\\alpha_i=0 \\iff \\text{linearly dependent}",
+            "note": "线性相关的定义式"
+          }
+        ],
+        "derivation": [
+          "把向量组拼成矩阵，相关 ⟺ r < s",
+          "部分相关则整体相关；整体无关则部分无关"
+        ],
+        "examples": [
+          {
+            "question": "n 个 n 维向量线性相关，能用行列式判断吗？",
+            "answer": "能。行列式等于 0 即相关，不等于 0 即无关。",
+            "steps": [
+              "把向量按行或按列拼成方阵",
+              "算行列式",
+              "为 0 则相关"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "「整体无关则部分无关」成立，但「部分无关则整体无关」不成立",
+          "把相关理解成「有重复向量」，重复只是相关的充分情形之一"
+        ],
+        "examTips": [
+          "判断相关性优先用秩",
+          "常考含参数向量组何时相关"
+        ],
+        "difficultyLabel": "进阶",
+        "weight": 90,
+        "relationIds": [
+          "la-mat-rank"
+        ],
+        "status": "not_master",
+        "groupTag": "向量组"
+      },
+      {
+        "id": "la-vec-max-independent",
+        "name": "极大线性无关组与向量组的秩",
+        "sourceId": "",
+        "content": "向量组中线性无关且能表示其余所有向量的部分组，称为极大线性无关组。向量组的秩等于极大无关组所含向量的个数，也等于其矩阵的秩。",
+        "keyPoints": [
+          "极大无关组自身无关",
+          "能表示组内所有向量",
+          "秩 = 极大无关组向量个数",
+          "表示系数唯一"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "r(\\alpha_1,\\dots,\\alpha_s)=r(A)",
+            "note": "向量组的秩等于其矩阵的秩"
+          }
+        ],
+        "derivation": [
+          "对矩阵作初等行变换化行最简形，非零首元对应列即极大无关组的候选",
+          "极大无关组不唯一，但其向量个数唯一"
+        ],
+        "examples": [
+          {
+            "question": "极大无关组唯一吗？",
+            "answer": "不唯一，但所含向量个数唯一，即向量组的秩。",
+            "steps": [
+              "取不同的无关组都可能极大",
+              "个数由秩固定"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "以为极大无关组是唯一的",
+          "把「能表示其余向量」漏掉，只看无关性"
+        ],
+        "examTips": [
+          "求极大无关组是常考大题",
+          "与齐次方程组基础解系直接对应"
+        ],
+        "difficultyLabel": "进阶",
+        "weight": 80,
+        "relationIds": [
+          "la-vec-linear-dep"
+        ],
+        "status": "not_master",
+        "groupTag": "向量组"
+      },
+      {
+        "id": "la-vec-space",
+        "name": "向量空间与基",
+        "sourceId": "",
+        "content": "向量空间是对加法与数乘封闭的非空向量集合。空间的基是它的极大线性无关组，基所含向量个数即空间的维数，任何向量在给定基下的坐标表示唯一。",
+        "keyPoints": [
+          "对加法数乘封闭",
+          "基 = 极大无关组",
+          "维数 = 基向量个数",
+          "坐标表示唯一"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "\\dim V = n,\\ \\alpha=\\sum_{i=1}^{n}x_i\\alpha_i",
+            "note": "n 维空间中向量的坐标表示"
+          }
+        ],
+        "derivation": [
+          "R^n 的标准基是单位向量组",
+          "子空间的维数不超过母空间维数"
+        ],
+        "examples": [
+          {
+            "question": "R^3 中过原点的平面是几维子空间？",
+            "answer": "二维。它由两个线性无关的向量张成。",
+            "steps": [
+              "平面由两个不共线方向张成",
+              "故维数为 2"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "把「生成空间」与「构成基」混为一谈，生成组可能相关",
+          "忘记基的向量必须无关"
+        ],
+        "examTips": [
+          "求子空间维数常用秩",
+          "常考坐标变换"
+        ],
+        "difficultyLabel": "进阶",
+        "weight": 70,
+        "relationIds": [
+          "la-vec-max-independent"
+        ],
+        "status": "not_master",
+        "groupTag": "向量组"
+      },
+      {
+        "id": "la-vec-orthogonal",
+        "name": "内积与施密特正交化",
+        "sourceId": "",
+        "content": "内积 (α,β) = α^T β，长度为其平方根，内积为零即正交。施密特正交化把线性无关组逐次减去在已正交向量上的投影，得到正交组，再单位化即得正交规范基。",
+        "keyPoints": [
+          "正交 ⟺ 内积为 0",
+          "施密特化逐次减投影",
+          "最后需单位化"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "(\\alpha,\\beta)=\\alpha^{\\mathrm{T}}\\beta",
+            "note": "向量的内积定义"
+          },
+          {
+            "latex": "\\beta_k=\\alpha_k-\\sum_{i=1}^{k-1}\\frac{(\\alpha_k,\\beta_i)}{(\\beta_i,\\beta_i)}\\beta_i",
+            "note": "施密特正交化递推式"
+          }
+        ],
+        "derivation": [
+          "先取 β_1 = α_1",
+          "逐个减去在已有正交向量上的投影",
+          "最后各自除以长度完成单位化"
+        ],
+        "examples": [
+          {
+            "question": "施密特正交化后还需要做什么才能得到正交规范基？",
+            "answer": "还要把每个向量单位化，即除以自身长度。",
+            "steps": [
+              "得到正交组",
+              "逐个求长度",
+              "各自除以长度"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "忘记单位化，以为正交组就是规范基",
+          "投影系数写反，分母用错向量的内积"
+        ],
+        "examTips": [
+          "实对称矩阵对角化、二次型化标准形都会用到",
+          "计算量大，容易在分母出错"
+        ],
+        "difficultyLabel": "综合",
+        "weight": 80,
+        "relationIds": [
+          "la-vec-space"
+        ],
+        "status": "not_master",
+        "groupTag": "向量组"
+      },
+      {
+        "id": "la-sys-homogeneous",
+        "name": "齐次线性方程组",
+        "sourceId": "",
+        "content": "Ax = 0 恒有零解。它有非零解的充要条件是系数矩阵的秩小于未知数个数 n。此时基础解系含 n - r 个线性无关的解向量，通解为它们的任意线性组合。",
+        "keyPoints": [
+          "恒有零解",
+          "有非零解 ⟺ r(A) < n",
+          "基础解系含 n-r 个向量",
+          "通解是基础解系的线性组合"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "r(A)<n \\iff Ax=0\\ \\text{has nonzero solutions}",
+            "note": "齐次方程组有非零解的判据"
+          },
+          {
+            "latex": "x=k_1\\xi_1+\\cdots+k_{n-r}\\xi_{n-r}",
+            "note": "齐次方程组的通解形式"
+          }
+        ],
+        "derivation": [
+          "对系数矩阵作行变换得行最简形",
+          "自由未知量个数等于 n - r",
+          "令自由未知量取单位向量得基础解系"
+        ],
+        "examples": [
+          {
+            "question": "3 个未知数、系数矩阵秩为 2 的齐次方程组，基础解系含几个向量？",
+            "answer": "含 1 个向量，因为 n - r = 3 - 2 = 1。",
+            "steps": [
+              "n = 3",
+              "r = 2",
+              "n - r = 1"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "把「有非零解」写成「无解」",
+          "基础解系个数写成 r 而不是 n - r"
+        ],
+        "examTips": [
+          "求基础解系是标准大题",
+          "常与特征向量、零空间联动"
+        ],
+        "difficultyLabel": "进阶",
+        "weight": 80,
+        "relationIds": [
+          "la-mat-rank",
+          "la-vec-max-independent"
+        ],
+        "status": "not_master",
+        "groupTag": "线性方程组"
+      },
+      {
+        "id": "la-sys-nonhomogeneous",
+        "name": "非齐次线性方程组",
+        "sourceId": "",
+        "content": "Ax = b 有解的充要条件是系数矩阵与增广矩阵的秩相等。秩相等且等于未知数个数时有唯一解；秩相等且小于未知数个数时有无穷多解；秩不相等时无解。",
+        "keyPoints": [
+          "有解 ⟺ r(A) = r(A|b)",
+          "唯一解 ⟺ r = n",
+          "无穷多解 ⟺ r < n",
+          "无解 ⟺ 两秩不等"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "Ax=b\\ \\text{solvable}\\iff r(A)=r(A|b)",
+            "note": "非齐次方程组有解的判据"
+          }
+        ],
+        "derivation": [
+          "对增广矩阵作行变换化行阶梯形",
+          "比较两个秩",
+          "再与未知数个数 n 比较"
+        ],
+        "examples": [
+          {
+            "question": "r(A) = r(A|b) = 2，未知数 n = 3，解的情况？",
+            "answer": "有无穷多解，通解含 1 个自由未知量。",
+            "steps": [
+              "两秩相等，有解",
+              "r < n，不唯一",
+              "自由未知量个数 n - r = 1"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "只看系数矩阵的秩就判断有解",
+          "把「无穷多解」和「无解」混淆"
+        ],
+        "examTips": [
+          "含参数方程组讨论是必考题型，按秩分类讨论",
+          "三步：化阶梯、比秩、比 n"
+        ],
+        "difficultyLabel": "进阶",
+        "weight": 90,
+        "relationIds": [
+          "la-sys-homogeneous"
+        ],
+        "status": "not_master",
+        "groupTag": "线性方程组"
+      },
+      {
+        "id": "la-sys-structure",
+        "name": "解的结构与通解表示",
+        "sourceId": "",
+        "content": "非齐次方程组的通解等于其一个特解加上对应齐次方程组的通解。非齐次方程组的两个解之差必是齐次方程组的解；齐次解与非齐次解之和仍是非齐次解。",
+        "keyPoints": [
+          "非齐次通解 = 特解 + 齐次通解",
+          "两非齐次解之差为齐次解",
+          "齐次解 + 非齐次解 = 非齐次解"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "x=\\eta^{*}+k_1\\xi_1+\\cdots+k_{n-r}\\xi_{n-r}",
+            "note": "非齐次方程组的通解结构"
+          }
+        ],
+        "derivation": [
+          "把通解代入验证 Ax = b",
+          "用解的性质证明差的结论"
+        ],
+        "examples": [
+          {
+            "question": "非齐次方程组的两个解之差满足什么方程？",
+            "answer": "满足对应的齐次方程 Ax = 0。",
+            "steps": [
+              "设 Ax1 = b, Ax2 = b",
+              "相减得 A(x1-x2) = 0"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "把特解当成通解",
+          "忘记把齐次通解加上去"
+        ],
+        "examTips": [
+          "理论证明题高频",
+          "常考「解的线性组合何时仍是解」"
+        ],
+        "difficultyLabel": "进阶",
+        "weight": 90,
+        "relationIds": [
+          "la-sys-homogeneous",
+          "la-sys-nonhomogeneous"
+        ],
+        "status": "not_master",
+        "groupTag": "线性方程组"
+      },
+      {
+        "id": "la-eig-definition",
+        "name": "特征值与特征向量",
+        "sourceId": "",
+        "content": "若存在数 λ 与非零向量 x 使 Ax = λx，则 λ 为 A 的特征值，x 为对应特征向量。特征值是特征多项式 |λE - A| = 0 的根；全部特征值之和等于迹，之积等于行列式。",
+        "keyPoints": [
+          "Ax = λx 且 x 非零",
+          "特征多项式 = |λE - A|",
+          "Σλ = trA",
+          "Πλ = |A|"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "|\\lambda E-A|=0",
+            "note": "特征方程，用于求特征值"
+          },
+          {
+            "latex": "\\sum\\lambda_i=\\mathrm{tr}A,\\quad \\prod\\lambda_i=|A|",
+            "note": "特征值与迹、行列式的关系"
+          }
+        ],
+        "derivation": [
+          "由 (λE - A)x = 0 有非零解推出 |λE - A| = 0",
+          "解特征方程得全部特征值",
+          "代回求特征向量"
+        ],
+        "examples": [
+          {
+            "question": "已知 A 的两个特征值为 2 和 3，|A| 是多少？",
+            "answer": "|A| = 2 × 3 = 6。",
+            "steps": [
+              "特征值之积等于行列式",
+              "2 × 3 = 6"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "把特征向量 x = 0 也算进去",
+          "求特征向量时忘记取基础解系的全部向量"
+        ],
+        "examTips": [
+          "Σλ = trA 常用于反求未知参数",
+          "特征向量与齐次方程组基础解系同一套方法"
+        ],
+        "difficultyLabel": "进阶",
+        "weight": 90,
+        "relationIds": [
+          "la-det-expansion",
+          "la-sys-homogeneous"
+        ],
+        "status": "not_master",
+        "groupTag": "特征值与特征向量"
+      },
+      {
+        "id": "la-eig-diagonal",
+        "name": "相似对角化",
+        "sourceId": "",
+        "content": "A 可相似对角化的充要条件是有 n 个线性无关的特征向量。n 个特征值互不相同是充分条件；若某特征值重数为 k，则必须有 k 个线性无关的特征向量。",
+        "keyPoints": [
+          "可对角化 ⟺ n 个无关特征向量",
+          "互异特征值必可对角化",
+          "k 重特征值需 k 个无关向量"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "P^{-1}AP=\\Lambda",
+            "note": "P 的列是特征向量，Λ 的对角元是特征值"
+          }
+        ],
+        "derivation": [
+          "把 n 个线性无关特征向量按列拼成 P",
+          "验证 AP = PΛ",
+          "故 P^{-1}AP = Λ"
+        ],
+        "examples": [
+          {
+            "question": "三阶矩阵只有一个特征值 1，重数为 3，能否对角化？",
+            "answer": "取决于 r(E - A)：若为 0 则已是单位矩阵可对角化，若秩大于 0 则不能。",
+            "steps": [
+              "求 λ = 1 对应的无关特征向量个数 n - r(E - A)",
+              "个数必须等于 3",
+              "否则不可对角化"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "把「有 n 个特征值」当成可对角化的充分条件",
+          "重特征值时忘记检查无关特征向量个数"
+        ],
+        "examTips": [
+          "判别能否对角化是必考题型",
+          "求 P 时注意向量顺序与 Λ 对角元要对应"
+        ],
+        "difficultyLabel": "综合",
+        "weight": 100,
+        "relationIds": [
+          "la-eig-definition",
+          "la-vec-linear-dep"
+        ],
+        "status": "not_master",
+        "groupTag": "特征值与特征向量"
+      },
+      {
+        "id": "la-eig-symmetric",
+        "name": "实对称矩阵的对角化",
+        "sourceId": "",
+        "content": "实对称矩阵的特征值全为实数，且一定可以正交对角化。不同特征值对应的特征向量自动正交；重特征值的特征向量需用施密特正交化处理。",
+        "keyPoints": [
+          "实对称特征值必为实数",
+          "必可正交对角化",
+          "不同特征值的特征向量必正交",
+          "重特征值需施密特化"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "Q^{\\mathrm{T}}AQ=Q^{-1}AQ=\\Lambda",
+            "note": "Q 为正交矩阵时相似与合同同时成立"
+          }
+        ],
+        "derivation": [
+          "先求特征值与特征向量",
+          "对不同特征值向量已自动正交",
+          "对同特征值重根作施密特正交化",
+          "单位化后排成 Q"
+        ],
+        "examples": [
+          {
+            "question": "实对称矩阵的两个不同特征值对应的特征向量为什么正交？",
+            "answer": "由 A x1 = λ1 x1、A x2 = λ2 x2 与对称性可推出 (λ1 - λ2)(x1, x2) = 0，而特征值不同，故内积为 0。",
+            "steps": [
+              "写出两个特征方程",
+              "利用 A 对称交换内积顺序",
+              "两式相减得结论"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "以为重特征值的特征向量自动正交",
+          "忘记单位化，导致 Q 只是正交矩阵的前一步"
+        ],
+        "examTips": [
+          "正交对角化是二次型化标准形的核心工具",
+          "常考求正交矩阵 Q"
+        ],
+        "difficultyLabel": "综合",
+        "weight": 90,
+        "relationIds": [
+          "la-eig-diagonal",
+          "la-vec-orthogonal"
+        ],
+        "status": "not_master",
+        "groupTag": "特征值与特征向量"
+      },
+      {
+        "id": "la-quad-standard",
+        "name": "二次型与标准形",
+        "sourceId": "",
+        "content": "二次型 f = x^T A x，其中 A 为对称矩阵。用正交变换可把它化为只含平方项的标准形，平方项系数即 A 的特征值；用配方法也可化简，但变换矩阵一般不是正交阵。",
+        "keyPoints": [
+          "二次型矩阵必须对称",
+          "正交变换化标准形，系数是特征值",
+          "配方法不保证正交",
+          "惯性定理：正负惯性指数唯一"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "f=x^{\\mathrm{T}}Ax,\\ A=A^{\\mathrm{T}}",
+            "note": "二次型的矩阵表示"
+          },
+          {
+            "latex": "f=\\lambda_1 y_1^2+\\cdots+\\lambda_n y_n^2",
+            "note": "正交变换后的标准形"
+          }
+        ],
+        "derivation": [
+          "写出二次型矩阵 A",
+          "求 A 的特征值与正交特征向量",
+          "令 x = Qy 代入即得标准形"
+        ],
+        "examples": [
+          {
+            "question": "二次型矩阵为什么必须取对称矩阵？",
+            "answer": "因为 x^T A x 中 A 的非对称部分在求和中会自动抵消，取对称部分不改变二次型，且便于用特征值理论处理。",
+            "steps": [
+              "展开 x^T A x",
+              "把 A 拆成对称与反对称部分",
+              "反对称部分贡献为 0"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "把二次型矩阵写成非对称形式",
+          "正交变换与配方法混用，导致 Q 不正交"
+        ],
+        "examTips": [
+          "化标准形是必考大题",
+          "常考写出二次型对应的矩阵"
+        ],
+        "difficultyLabel": "综合",
+        "weight": 100,
+        "relationIds": [
+          "la-eig-symmetric",
+          "la-mat-transpose"
+        ],
+        "status": "not_master",
+        "groupTag": "二次型"
+      },
+      {
+        "id": "la-quad-positive",
+        "name": "正定二次型",
+        "sourceId": "",
+        "content": "对任意非零向量 x 都有 f = x^T A x > 0，则称二次型正定。正定的充要条件是 A 的各阶顺序主子式全为正，等价于 A 的全部特征值为正。",
+        "keyPoints": [
+          "正定 ⟺ 顺序主子式全为正",
+          "正定 ⟺ 特征值全为正",
+          "正定 ⟺ 正惯性指数为 n",
+          "A 正定则 |A| > 0"
+        ],
+        "formula": "",
+        "formulas": [
+          {
+            "latex": "A\\ \\text{positive definite}\\iff \\Delta_k>0\\ (k=1,\\dots,n)",
+            "note": "顺序主子式判据"
+          }
+        ],
+        "derivation": [
+          "用顺序主子式逐阶判定",
+          "或用特征值全正判定",
+          "也可用配方法看正惯性指数"
+        ],
+        "examples": [
+          {
+            "question": "A = [[2,0],[0,3]] 是否正定？",
+            "answer": "是。一阶顺序主子式为 2，二阶为 6，均为正。",
+            "steps": [
+              "算 Δ1 = 2 > 0",
+              "算 Δ2 = 6 > 0",
+              "故正定"
+            ]
+          }
+        ],
+        "pitfalls": [
+          "只检查行列式 |A| > 0 就判正定，这是必要而非充分",
+          "把「各阶主子式」和「顺序主子式」混为一谈"
+        ],
+        "examTips": [
+          "含参数正定性讨论是高频题",
+          "常考正定与特征值全正等价"
+        ],
+        "difficultyLabel": "综合",
+        "weight": 90,
+        "relationIds": [
+          "la-quad-standard"
+        ],
+        "status": "not_master",
+        "groupTag": "二次型"
+      }
+    ],
+    "createTime": 1764783000000,
+    "updateTime": 1796375303252,
+    "meta": {
+      "quizPackId": ""
+    }
+  }
+}
