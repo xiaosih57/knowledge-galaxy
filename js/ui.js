@@ -4612,8 +4612,28 @@
       return;
     }
     if (resolved.resolvedId === null) {
-      // 两条显式路径都没取到：回落实例题库必须可见，禁止无提示直接给题
-      toast('info', '本星系未绑定题库，本次使用示例题库');
+      // 空态：该星系从未绑定题库，不冒充任何示例题库
+      // 空态：清空可能残留的上一轮闯关会话，避免跨星系串题
+      quizState.quiz = null;
+      quizState.questions = [];
+      quizState.total = 0;
+      quizState.current = 0;
+      quizState.correct = 0;
+      quizState.streak = 0;
+      quizState.answeredCount = 0;
+      quizState.answers = [];
+      quizState.shuffle = [];
+      quizState.categoryOf = {};
+      quizState.categoryStats = {};
+      quizState.tagStats = {};
+      quizState.reportRendered = false;
+      quizState.fallbackNotice = '';
+      openModal({
+        title: '该星系暂无配套题库',
+        bodyHtml: '<p class="modal-lead">当前星系的题库为预置内容，尚未绑定。可到「星系档案馆 → 绑定题库」选择已有题库，或切换到内置「高等数学 · 一元微积分」星系，体验 72 道配套自测。</p>',
+        footerHtml: '<button type="button" class="btn btn-primary" data-modal-close>我知道了</button>'
+      });
+      return;
     } else if (resolved.usedFallback) {
       // 绑定 / 摘要指向的题库不存在或为空：同样明示回落
       toast('warn', (CONFIG.QUIZ && CONFIG.QUIZ.FALLBACK_TOAST) || '当前星系暂无配套题库，已回落到示例题库');

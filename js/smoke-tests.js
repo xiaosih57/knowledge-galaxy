@@ -1479,14 +1479,12 @@
     }
   });
 
-  test('题库绑定：未绑定星系回落可见且不冒充配套', function () {
+  test('题库绑定：未绑定星系不冒充配套，给出绑定引导', function () {
     var testKey = 'ks.knowledge-star.smoke.quiz-bind-unbound';
     var prevKey = KS.Store.useTestKey(testKey);
     try {
       var math = KS.Quiz.get('math-limits-derivative-quiz');
       assert(!!math && math.questions.length > 0, '演示包配套题库缺失');
-      var mathIds = Object.create(null);
-      for (var i = 0; i < math.questions.length; i++) mathIds[math.questions[i].id] = true;
 
       // 用星系档案上场景（摘要 id = galaxy-<id>，不会命中 BY_PACK），确保只剩「显式绑定」一条路径
       var imported = KS.Store.importFromPack(math.packId);
@@ -1494,14 +1492,14 @@
       assert(KS.UI.loadGalaxyToScene(imported.galaxyId, { silent: true }) === true, '测试星系上场景失败');
 
       var snap = KS.UI.getQuizResolveSnapshot();
-      assert(!!snap, '题库归属快照为空');
       assert(snap.resolvedId === null, '未绑定星系仍解析出题库：' + snap.resolvedId);
-      assert(snap.usedFallback === true, '未绑定星系未标记为回落示例题库');
-      assert(snap.quizId === CONFIG.QUIZ.FALLBACK_ID, '回落题库不是配置的示例题库：' + snap.quizId);
-      for (var q = 0; q < snap.questionIds.length; q++) {
-        assert(!mathIds[snap.questionIds[q]], '未绑定星系出现了配套题库题目：' + snap.questionIds[q]);
-      }
+
+      KS.UI.openQuiz();
+      assert(KS.UI.getQuizRoundSnapshot() === null, '未绑定星系仍进入了答题流程');
+      var modalTitle = document.querySelector('.modal-title');
+      assert(!!modalTitle && modalTitle.textContent.indexOf('暂无配套题库') >= 0, '未弹出绑定引导空态');
     } finally {
+      try { KS.UI.closeModal(true); } catch (err) { /* ignore */ }
       try { localStorage.removeItem(testKey); } catch (err) { /* ignore */ }
       try { KS.Store.restoreKey(prevKey); } catch (err) { /* ignore */ }
     }
