@@ -1231,7 +1231,7 @@
        因此「前置依赖链路」= 从目标节点沿 source→target 方向向外回溯。
      - 全部逻辑 try-catch 收口，任何异常只上报不中断渲染；动画提供强制停止入口，防卡死在帧循环。 */
 
-  var PATH_STEP_INTERVAL = 0.3;    // 高亮动画每个星球点亮间隔（秒）
+  var PATH_STEP_INTERVAL = 0.15;   // 高亮动画每个星球点亮间隔（秒）
   var PATH_MAX_RESULTS = 64;       // 单次回溯最多返回的完整链路数（防 DAG 高扇出组合爆炸）
   var PATH_DIM_OPACITY = 0.2;      // 非路径星球压暗后的不透明度
   var PATH_LIT_SCALE = 1.12;       // 已点亮星球的放大系数（跃迁视觉）
