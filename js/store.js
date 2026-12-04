@@ -1965,8 +1965,8 @@
           difficultyLabel: normalizeDifficultyLabel(src.difficultyLabel),
           weight: U.clamp(Math.round((src.difficulty || 3) * 20), LIMITS.MIN_WEIGHT, LIMITS.MAX_WEIGHT, 50),
           relationIds: [],
-          // 掌握状态透传：合法枚举直接沿用，非法/缺失回落未掌握
-          status: STATUS_VALUES.indexOf(src.status) >= 0 ? src.status : STATUS.NOT_MASTER,
+          // 演示包固化=干净起点，不透传包内掌握状态
+          status: STATUS.NOT_MASTER,
           groupTag: sanitizeText(src.category, LIMITS.MAX_GROUP_TAG)
         });
       }
@@ -2139,7 +2139,8 @@
           difficultyLabel: normalizeDifficultyLabel(s.difficultyLabel),
           weight: U.clamp(Math.round((s.difficulty || 3) * 20), LIMITS.MIN_WEIGHT, LIMITS.MAX_WEIGHT, 50),
           relationIds: [],
-          status: STATUS_VALUES.indexOf(s.status) >= 0 ? s.status : STATUS.NOT_MASTER,
+          // 合并演示包=干净起点，不透传包内掌握状态
+          status: STATUS.NOT_MASTER,
           groupTag: sanitizeText(s.category, LIMITS.MAX_GROUP_TAG)
         });
         existing[s.id] = true;
