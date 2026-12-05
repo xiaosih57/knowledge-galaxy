@@ -2441,6 +2441,22 @@
       countLine.textContent = '按依赖排序，共 ' + built.order.length + ' 项';
       wrap.appendChild(countLine);
 
+      // 显示名对齐：与星系标签保持一致（同名节点在场景中带「· 分组 / · 详解」后缀），
+      // 避免复习顺序里出现两个同名条目；场景包与当前星系不一致时退回原始名。
+      var displayNameMap = Object.create(null);
+      try {
+        var sceneSummary = KS.Loader.getSummary();
+        if (sceneSummary && sceneSummary.id === 'galaxy-' + galaxy.galaxyId) {
+          var sceneEntries = KS.Loader.getEntries();
+          for (var se = 0; se < sceneEntries.length; se++) {
+            var sceneData = sceneEntries[se] && sceneEntries[se].data;
+            if (sceneData && sceneData.id != null) displayNameMap[sceneData.id] = sceneData.name;
+          }
+        }
+      } catch (err) {
+        E.report('review-order-display-name', err);
+      }
+
       var listEl = document.createElement('ol');
       listEl.className = 'review-order-list';
       for (var i = 0; i < built.order.length; i++) {
@@ -2454,7 +2470,7 @@
 
           var name = document.createElement('span');
           name.className = 'review-order-name';
-          name.textContent = node.name || '（未命名知识点）';
+          name.textContent = displayNameMap[node.id] || node.name || '（未命名知识点）';
 
           var status = makeStatusChip(node.status);
 
